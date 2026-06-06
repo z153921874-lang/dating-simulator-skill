@@ -1,0 +1,6 @@
+.claude/
+.claude.json
+.claude.json.backup
+*.tmp
+.DS_Store
+Thumbs.db
