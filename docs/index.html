@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>相亲模拟器 · Dating Simulator Skill</title>
+<style>
+  :root {
+    --bg: #0f0f0f;
+    --surface: #1a1a1a;
+    --surface2: #222;
+    --text: #e0e0e0;
+    --text2: #999;
+    --accent: #e85d75;
+    --accent2: #c44d63;
+    --border: #2a2a2a;
+    --code-bg: #111;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+    line-height: 1.7;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { color: var(--accent2); }
+
+  /* Hero */
+  .hero {
+    padding: 100px 24px 80px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+  }
+  .hero .tag {
+    display: inline-block;
+    background: var(--surface2);
+    color: var(--accent);
+    font-size: 13px;
+    padding: 4px 14px;
+    border-radius: 20px;
+    margin-bottom: 24px;
+    letter-spacing: 0.5px;
+  }
+  .hero h1 {
+    font-size: clamp(2.4rem, 6vw, 4rem);
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    margin-bottom: 16px;
+    background: linear-gradient(135deg, #e85d75, #f0986c);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero .subtitle {
+    font-size: 1.15rem;
+    color: var(--text2);
+    max-width: 560px;
+    margin: 0 auto 40px;
+  }
+  .hero .actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 28px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all .2s;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+  }
+  .btn-primary:hover { background: var(--accent2); color: #fff; }
+  .btn-ghost {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:hover { background: var(--surface2); }
+
+  /* Sections */
+  section { padding: 80px 24px; }
+  .container { max-width: 960px; margin: 0 auto; }
+  section h2 {
+    font-size: 1.8rem;
+    font-weight: 800;
+    margin-bottom: 12px;
+    letter-spacing: -0.01em;
+  }
+  section .lead {
+    color: var(--text2);
+    margin-bottom: 48px;
+    font-size: 1.05rem;
+  }
+
+  /* About */
+  .formula {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin: 40px 0;
+  }
+  .formula span {
+    background: var(--surface2);
+    padding: 10px 20px;
+    border-radius: 6px;
+    font-size: 14px;
+    color: var(--text2);
+    white-space: nowrap;
+  }
+  .formula .arrow { padding: 10px 6px; background: none; color: var(--accent); }
+
+  /* Episodes Grid */
+  .ep-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+  }
+  .ep-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 24px;
+    transition: border-color .2s;
+  }
+  .ep-card:hover { border-color: var(--accent); }
+  .ep-card .ep-num {
+    font-size: 12px;
+    color: var(--accent);
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .ep-card h4 {
+    font-size: 1.05rem;
+    margin-bottom: 4px;
+  }
+  .ep-card .location {
+    font-size: 13px;
+    color: var(--text2);
+    margin-bottom: 12px;
+  }
+  .ep-card .conflict {
+    font-size: 14px;
+    color: #ccc;
+    line-height: 1.5;
+  }
+
+  /* Type Library */
+  .type-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .type-tags span {
+    background: var(--surface2);
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 14px;
+    color: #ccc;
+    border: 1px solid var(--border);
+  }
+
+  /* Install */
+  .install-section { background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .code-block {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px 24px;
+    overflow-x: auto;
+    margin: 16px 0;
+  }
+  .code-block code {
+    font-family: "SF Mono", "Cascadia Code", "Fira Code", monospace;
+    font-size: 14px;
+    color: #a0d0a0;
+  }
+  .code-block .comment { color: #666; }
+  .code-block .cmd { color: #f0c060; }
+
+  /* Download */
+  .dl-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+    margin-top: 32px;
+  }
+  .dl-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 28px;
+    text-align: center;
+  }
+  .dl-card svg { margin-bottom: 16px; }
+  .dl-card h4 { margin-bottom: 8px; }
+  .dl-card .desc {
+    font-size: 14px;
+    color: var(--text2);
+    margin-bottom: 20px;
+  }
+
+  /* Stats */
+  .stat-row {
+    display: flex;
+    justify-content: center;
+    gap: 48px;
+    flex-wrap: wrap;
+    margin: 40px 0;
+  }
+  .stat {
+    text-align: center;
+  }
+  .stat .num {
+    font-size: 2.4rem;
+    font-weight: 900;
+    color: var(--accent);
+  }
+  .stat .label {
+    font-size: 13px;
+    color: var(--text2);
+    margin-top: 4px;
+  }
+
+  /* Footer */
+  footer {
+    padding: 48px 24px;
+    text-align: center;
+    color: var(--text2);
+    font-size: 13px;
+    border-top: 1px solid var(--border);
+  }
+  footer a { color: var(--text2); }
+  footer a:hover { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<!-- ============ HERO ============ -->
+<header class="hero">
+  <div class="tag">Claude Code Skill</div>
+  <h1>相亲模拟器</h1>
+  <p class="subtitle">
+    一套短视频脚本创作工具。<br>
+    七集独立故事，十五种可扩展类型，<br>
+    每集三到五分钟的尴尬、反转与温柔。
+  </p>
+  <div class="formula">
+    <span>📱 微信催婚</span><span class="arrow">→</span>
+    <span>☕ 相亲现场</span><span class="arrow">→</span>
+    <span>💥 结局反转</span><span class="arrow">→</span>
+    <span>💔 片尾暴击</span>
+  </div>
+  <div class="actions" style="margin-top:40px;">
+    <a href="#download" class="btn btn-primary">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      下载 Skill
+    </a>
+    <a href="https://github.com/z153921874-lang/dating-simulator-skill" class="btn btn-ghost">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61-.546-1.385-1.335-1.755-1.335-1.755-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 21.795 24 17.295 24 12 24 5.37 18.63 0 12 0z"/></svg>
+      GitHub
+    </a>
+  </div>
+</header>
+
+<!-- ============ ABOUT ============ -->
+<section>
+  <div class="container">
+    <h2>这是什么</h2>
+    <p class="lead">一个安装在 Claude Code 中的 Skill。当你让它写相亲故事、扩展对话、或新增角色类型时，它会自动加载全部设定、角色、和创作规范。</p>
+
+    <div class="stat-row">
+      <div class="stat">
+        <div class="num">7</div>
+        <div class="label">已完成完整脚本</div>
+      </div>
+      <div class="stat">
+        <div class="num">15</div>
+        <div class="label">可扩展相亲类型</div>
+      </div>
+      <div class="stat">
+        <div class="num">3-5</div>
+        <div class="label">分钟 / 每集</div>
+      </div>
+      <div class="stat">
+        <div class="num">2</div>
+        <div class="label">平台适配 (抖音+B站)</div>
+      </div>
+    </div>
+
+    <h3 style="margin-top:48px; margin-bottom:20px;">主角设定</h3>
+    <p class="lead" style="margin-bottom:0;">
+      男，28–32 岁，普通上班族。<br>
+      每集换不同的相亲对象。<br>
+      <strong>不是直男癌，也不是舔狗。</strong>就是被催麻了的正常人。<br>
+      会吐槽但不刻薄，有自尊但不装。<br>
+      面对离谱情况时 —— 体面地离开，而非当场爆发。
+    </p>
+  </div>
+</section>
+
+<!-- ============ EPISODES ============ -->
+<section style="background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
+  <div class="container">
+    <h2>七集速览</h2>
+    <p class="lead">每集一个类型。一个场地。一次社死。一层真相。</p>
+    <div class="ep-grid">
+      <div class="ep-card">
+        <div class="ep-num">EP.1</div>
+        <h4>油腻自信型</h4>
+        <div class="location">📍 星巴克</div>
+        <div class="conflict">年薪三十万有房有车。要求：男主辞职带娃。房产证加她名字。「我妈说这是基本保障。」</div>
+      </div>
+      <div class="ep-card">
+        <div class="ep-num">EP.2</div>
+        <h4>冷暴力型</h4>
+        <div class="location">📍 咖啡馆</div>
+        <div class="conflict">全程戴一只耳机。男主说三句话，她回三个字。大姑反馈：「姑娘说你挺好的，就是不合适。」</div>
+      </div>
+      <div class="ep-card">
+        <div class="ep-num">EP.3</div>
+        <h4>慢热型 🧡</h4>
+        <div class="location">📍 日料店</div>
+        <div class="conflict">预设防御机制，开场就声明「别抱期待」。毛豆壳排成一线。然后她笑了。第二轮吃烤肉。唯一有好感的。</div>
+      </div>
+      <div class="ep-card">
+        <div class="ep-num">EP.4</div>
+        <h4>加班型</h4>
+        <div class="location">📍 写字楼下</div>
+        <div class="conflict">约了三周只见一面。晚上九点楼下等，奶茶凉了。两个月后她发朋友圈：「遇到了一个不用等的。」</div>
+      </div>
+      <div class="ep-card">
+        <div class="ep-num">EP.5</div>
+        <h4>你不懂我型</h4>
+        <div class="location">📍 美术馆</div>
+        <div class="conflict">一幅全黑画上一条白线。她看到时间折叠的孤独。男主：「线画得挺直的。」《新桥恋人》没看过——没法聊。</div>
+      </div>
+      <div class="ep-card">
+        <div class="ep-num">EP.6</div>
+        <h4>礼貌拒绝型</h4>
+        <div class="location">📍 中档餐厅</div>
+        <div class="conflict">坐下就说「做朋友」。AA 转完账备注「认识你很开心」，然后秒删好友。男主：「从来没人做完朋友后说过第二句话。」</div>
+      </div>
+      <div class="ep-card">
+        <div class="ep-num">EP.7</div>
+        <h4>敷衍打卡型</h4>
+        <div class="location">📍 奶茶店</div>
+        <div class="conflict">双向被迫。她有吉他手男友。打卡式相亲跑了两位数。最后妈说：「那我不逼了。但周末还是回来吃饭。」</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TYPES ============ -->
+<section>
+  <div class="container">
+    <h2>15 种待开发类型</h2>
+    <p class="lead">每种都配了核心冲突、开场钩子、关键对话链、片尾反转。随时可扩充为完整 EP。</p>
+    <div class="type-tags">
+      <span>🔍 查户口型</span>
+      <span>👩‍👧 妈宝型</span>
+      <span>💎 凡尔赛型</span>
+      <span>💔 前任放不下型</span>
+      <span>⏩ 快进型</span>
+      <span>💪 健身狂魔型</span>
+      <span>🔮 占星玄学型</span>
+      <span>😶 社恐型</span>
+      <span>⏳ 大龄焦虑型</span>
+      <span>🔄 离异型</span>
+      <span>💰 拜金/捞女型</span>
+      <span>📊 副业狂魔型</span>
+      <span>🔥 过度热情型</span>
+      <span>🤖 AI评测型</span>
+      <span>🐕 宠溺过载型</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ INSTALL ============ -->
+<section class="install-section">
+  <div class="container">
+    <h2>安装</h2>
+    <p class="lead">一行命令，装到你的 Claude Code 项目中。</p>
+
+    <h4 style="margin-top:24px;">克隆安装（推荐）</h4>
+    <div class="code-block">
+      <code><span class="comment"># 进入你的项目</span>
+cd your-project
+<span class="comment"># 克隆 skill 到本地</span>
+<span class="cmd">git clone</span> https://github.com/z153921874-lang/dating-simulator-skill.git .claude/skills/dating-simulator</code>
+    </div>
+
+    <h4 style="margin-top:24px;">手动下载</h4>
+    <div class="code-block">
+      <code><span class="comment"># 下载 ZIP 解压后放到</span>
+your-project/.claude/skills/dating-simulator/</code>
+    </div>
+
+    <h4 style="margin-top:24px;">全局安装</h4>
+    <div class="code-block">
+      <code><span class="cmd">git clone</span> https://github.com/z153921874-lang/dating-simulator-skill.git ~/.claude/.agents/skills/dating-simulator</code>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DOWNLOAD ============ -->
+<section id="download">
+  <div class="container">
+    <h2>下载</h2>
+    <p class="lead">选你需要的方式。</p>
+    <div class="dl-grid">
+      <div class="dl-card">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <h4>下载 ZIP</h4>
+        <div class="desc">整个 skill 打包下载，解压即用。</div>
+        <a href="https://github.com/z153921874-lang/dating-simulator-skill/archive/refs/heads/master.zip" class="btn btn-primary">下载 .zip</a>
+      </div>
+      <div class="dl-card">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61-.546-1.385-1.335-1.755-1.335-1.755-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 21.795 24 17.295 24 12 24 5.37 18.63 0 12 0z"/></svg>
+        <h4>GitHub 仓库</h4>
+        <div class="desc">Star、Fork、提 Issue，或直接 clone。</div>
+        <a href="https://github.com/z153921874-lang/dating-simulator-skill" class="btn btn-ghost">前往 GitHub →</a>
+      </div>
+      <div class="dl-card">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        <h4>SKILL.md 单独下载</h4>
+        <div class="desc">只要核心 skill 文件，不包含参考脚本。</div>
+        <a href="https://raw.githubusercontent.com/z153921874-lang/dating-simulator-skill/master/SKILL.md" class="btn btn-ghost">下载 SKILL.md →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ USAGE ============ -->
+<section style="background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
+  <div class="container">
+    <h2>怎么用</h2>
+    <p class="lead">安装后在 Claude Code 中直接说——</p>
+    <div class="code-block">
+      <code><span class="comment"># 写一集新的</span>
+写一集 <span class="cmd">「妈宝型」</span>——女方全程外放跟妈直播相亲
+
+<span class="comment"># 扩展已有剧本</span>
+丰富 <span class="cmd">EP3</span> 的日料店对话，加更多内心OS
+
+<span class="comment"># 多平台改编</span>
+把 <span class="cmd">EP1</span> 改成小红书图文版（9张截图+文案）
+
+<span class="comment"># 节奏分析</span>
+分析 <span class="cmd">EP6</span> 的笑点密度，优化节奏</code>
+    </div>
+    <p style="color:var(--text2);margin-top:12px;font-size:14px;">Skill 会自动加载角色设定、对话风格、创作规范。你只管提需求。</p>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <p>
+    <strong>相亲模拟器</strong> · Claude Code Skill<br>
+    made by <a href="https://github.com/z153921874-lang">z153921874-lang</a> ·
+    <a href="https://github.com/z153921874-lang/dating-simulator-skill">GitHub</a> ·
+    <a href="https://github.com/z153921874-lang/dating-simulator-skill/blob/master/LICENSE">MIT License</a>
+  </p>
+</footer>
+
+</body>
+</html>
